@@ -1,10 +1,15 @@
 # Changelog
 
-All notable changes to this project. Current version: **v3.3.0**
+All notable changes to this project. Current version: **v3.4.0**
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG.en.md) | [العربية](./CHANGELOG.ar.md)
 
 ---
+
+## v3.4.0 (2026-12-08)
+
+- Kept the Public Transfer Hub first in the sidebar and gave it a distinct blue card
+- Added room pinning and unpinning, with preferences saved in the current browser and unpinned rooms sorted by their latest messages
 
 ## v3.3.0 (2026-12-08)
 

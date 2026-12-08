@@ -7,7 +7,7 @@
 - Latest release: https://github.com/turboxing/ChatTransfer/releases/latest
 - npm package: https://www.npmjs.com/package/chattransfer
 - License: MIT
-- Latest reviewed version: 3.3.0 (2026-12-08)
+- Latest reviewed version: 3.4.0 (2026-12-08)
 
 ## Quick answers
 

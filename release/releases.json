@@ -1,27 +1,49 @@
 {
   "latest": {
-    "version": "3.3.0",
+    "version": "3.4.0",
     "date": "2026-12-08",
     "download": {
-      "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.3.0/ChatTransfer-macos-x64-v3_3_0.zip",
-      "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.3.0/ChatTransfer-windows-x64-v3.3.0.exe.zip"
+      "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-macos-x64-v3_4_0.zip",
+      "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-windows-x64-v3.4.0.exe.zip"
     },
     "changelog": {
       "zh-CN": [
-        "新增 chattransfer reset 命令，清除实例的房间、聊天记录和可确认归属的附件，并恢复默认配置",
-        "重置前可预览清理范围，运行中的实例受到保护，设备重新连接后会清理旧聊天缓存"
+        "公共中转站固定在侧边栏首位，并使用深一度的蓝色卡片与普通房间区分",
+        "普通房间支持置顶和取消置顶，置顶偏好保存在当前浏览器，取消后按最新消息归位"
       ],
       "en": [
-        "Added the chattransfer reset command to clear instance rooms, chat history, and verified attachments and restore default settings",
-        "Reset supports previewing the cleanup, protects running instances, and clears stale chat cache when devices reconnect"
+        "Kept the Public Transfer Hub first in the sidebar and gave it a distinct blue card",
+        "Added room pinning and unpinning, with preferences saved in the current browser and unpinned rooms sorted by their latest messages"
       ],
       "ar": [
-        "إضافة أمر chattransfer reset لحذف غرف المثيل وسجل محادثاته والمرفقات التي تم التحقق من ملكيتها واستعادة الإعدادات الافتراضية",
-        "يدعم أمر إعادة الضبط معاينة العناصر المراد حذفها ويحمي المثيلات قيد التشغيل ويمسح ذاكرة المحادثات القديمة عند إعادة اتصال الأجهزة"
+        "إبقاء مركز النقل العام أولاً في الشريط الجانبي وتمييزه ببطاقة زرقاء",
+        "إضافة تثبيت الغرف وإلغاء تثبيتها مع حفظ التفضيلات في المتصفح الحالي وترتيب الغرف بعد إلغاء تثبيتها حسب أحدث رسائلها"
       ]
     }
   },
   "history": [
+    {
+      "version": "3.3.0",
+      "date": "2026-12-08",
+      "download": {
+        "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.3.0/ChatTransfer-macos-x64-v3_3_0.zip",
+        "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.3.0/ChatTransfer-windows-x64-v3.3.0.exe.zip"
+      },
+      "changelog": {
+        "zh-CN": [
+          "新增 chattransfer reset 命令，清除实例的房间、聊天记录和可确认归属的附件，并恢复默认配置",
+          "重置前可预览清理范围，运行中的实例受到保护，设备重新连接后会清理旧聊天缓存"
+        ],
+        "en": [
+          "Added the chattransfer reset command to clear instance rooms, chat history, and verified attachments and restore default settings",
+          "Reset supports previewing the cleanup, protects running instances, and clears stale chat cache when devices reconnect"
+        ],
+        "ar": [
+          "إضافة أمر chattransfer reset لحذف غرف المثيل وسجل محادثاته والمرفقات التي تم التحقق من ملكيتها واستعادة الإعدادات الافتراضية",
+          "يدعم أمر إعادة الضبط معاينة العناصر المراد حذفها ويحمي المثيلات قيد التشغيل ويمسح ذاكرة المحادثات القديمة عند إعادة اتصال الأجهزة"
+        ]
+      }
+    },
     {
       "version": "3.2.0",
       "date": "2026-11-22",
