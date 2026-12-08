@@ -14,15 +14,22 @@ const CLI_OPTIONS = {
 };
 
 function parseCliArguments(argv = process.argv.slice(2)) {
+  const reset = argv[0] === 'reset';
+  const resetOptions = {
+    'data-dir': CLI_OPTIONS['data-dir'],
+    'dry-run': { type: 'boolean' },
+    yes: { type: 'boolean' },
+    help: CLI_OPTIONS.help
+  };
   try {
     const { values } = parseArgs({
-      args: argv,
-      options: CLI_OPTIONS,
+      args: reset ? argv.slice(1) : argv,
+      options: reset ? resetOptions : CLI_OPTIONS,
       strict: true,
       allowPositionals: false
     });
 
-    return values;
+    return reset ? { ...values, reset: true } : values;
   } catch (error) {
     throw new Error(error.message);
   }
@@ -49,6 +56,11 @@ function getHelpText() {
     '',
     'Usage:',
     '  chattransfer [options]',
+    '  chattransfer reset [--data-dir <path>] [--dry-run | --yes]',
+    '',
+    'Reset requires a stopped instance and permanently removes its history and saved settings.',
+    '  --dry-run                 Preview reset without deleting files',
+    '  --yes                     Skip interactive reset confirmation',
     '',
     'Options:',
     '  --host <host>              Listen host (default: 0.0.0.0)',

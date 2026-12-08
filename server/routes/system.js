@@ -10,6 +10,7 @@ const {
 const { getDefaultDataDir } = require('../utils/runtime-paths');
 const { validateCachePath } = require('../utils/cache-path-validation');
 const { openDirectory } = require('../utils/open-directory');
+const { readResetId } = require('../utils/reset-state');
 const { trackEvent } = require('../telemetry/compat');
 
 module.exports = (configuredUploadsDir = getCachePath()) => {
@@ -27,6 +28,10 @@ module.exports = (configuredUploadsDir = getCachePath()) => {
         configFile: getConfigFile()
       }
     });
+  });
+
+  router.get('/api/instance-reset-id', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ resetId: readResetId() });
   });
 
   router.get('/getVersionInfo', (req, res) => {

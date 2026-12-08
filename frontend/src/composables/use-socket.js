@@ -1,5 +1,6 @@
 import { onUnmounted, ref } from 'vue';
 import io from 'socket.io-client';
+import { checkInstanceReset } from './use-instance-reset';
 
 export function useSocket({
   currentUser,
@@ -39,6 +40,9 @@ export function useSocket({
     });
 
     socket.value.on('connect', async () => {
+      const connectionId = socket.value.id;
+      if (await checkInstanceReset()) return;
+      if (!socket.value?.connected || socket.value.id !== connectionId) return;
       isConnected.value = true;
       socket.value.emit('login', { uid: currentUser.value });
 

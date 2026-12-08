@@ -7,6 +7,7 @@ import router from './router'
 import '@/styles/vue-element-plus-x.css'
 import VConsole from 'vconsole'
 import i18n from './i18n'
+import { checkInstanceReset } from './composables/use-instance-reset'
 
 // 生成并存储网页访客唯一 ID (visitor_id)
 const getVisitorId = () => {
@@ -25,8 +26,13 @@ if (urlParams.get('debug') === '1') {
   new VConsole()
 }
 
-const app = createApp(App)
-app.use(ElementPlus)
-app.use(i18n)
-app.use(router)
-app.mount('#app')
+async function mountApp() {
+  if (await checkInstanceReset()) return
+  const app = createApp(App)
+  app.use(ElementPlus)
+  app.use(i18n)
+  app.use(router)
+  app.mount('#app')
+}
+
+void mountApp()

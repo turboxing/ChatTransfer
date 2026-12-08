@@ -3,7 +3,6 @@
 process.env.CHATTRANSFER_RUNTIME = process.env.CHATTRANSFER_RUNTIME || 'npm';
 
 const { getHelpText, parseCliArguments, toStartOptions } = require('../server/cli-options');
-const { start } = require('../server/index');
 const pkg = require('../package.json');
 
 async function main() {
@@ -19,6 +18,17 @@ async function main() {
     return;
   }
 
+  if (cliValues.reset) {
+    if (cliValues['data-dir'] !== undefined) {
+      if (!cliValues['data-dir'].trim()) throw new Error('--data-dir must not be empty');
+      process.env.CHATTRANSFER_DATA_DIR = cliValues['data-dir'];
+    }
+    const { resetInstance } = require('../server/services/instance-reset');
+    await resetInstance({ dryRun: cliValues['dry-run'], yes: cliValues.yes });
+    return;
+  }
+
+  const { start } = require('../server/index');
   const options = toStartOptions(cliValues);
 
   if (options.dataDir) {
