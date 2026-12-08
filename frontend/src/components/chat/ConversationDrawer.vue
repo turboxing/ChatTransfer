@@ -33,6 +33,8 @@
               <span class="room-name-text">
                 {{ room.id === 'group_chat' ? t('rooms.default') : room.name }}
               </span>
+              <img v-if="pinnedRoomIds.has(room.id)" class="room-pin" src="/pin.svg"
+                :alt="t('rooms.pinned')" :title="t('rooms.pinned')" />
             </div>
             <div class="room-preview">
               {{ getRoomPreview(room) }}
@@ -53,11 +55,14 @@
           placement="bottom-end"
           @command="handleCommand($event, room)"
         >
-          <el-button class="room-more" text circle size="small" @click.stop>
+          <el-button class="room-more" text circle size="small" :aria-label="t('rooms.actions')" @click.stop>
             <el-icon><MoreFilled /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="toggle-pin" :icon="pinnedRoomIds.has(room.id) ? Bottom : Top">
+                {{ t(pinnedRoomIds.has(room.id) ? 'rooms.unpin' : 'rooms.pin') }}
+              </el-dropdown-item>
               <el-dropdown-item v-if="isOwner(room)" command="rename" :icon="EditPen">
                 {{ t('rooms.rename') }}
               </el-dropdown-item>
@@ -86,6 +91,7 @@
 
 <script setup>
 import {
+  Bottom,
   Delete,
   EditPen,
   Key,
@@ -93,13 +99,15 @@ import {
   OfficeBuilding,
   Plus,
   SwitchButton,
-  Timer
+  Timer,
+  Top
 } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   rooms: { type: Array, default: () => [] },
+  pinnedRoomIds: { type: Set, default: () => new Set() },
   activeRoomId: { type: String, required: true },
   currentUser: { type: String, default: '' },
   loading: { type: Boolean, default: false },
@@ -111,6 +119,7 @@ const emit = defineEmits([
   'select',
   'create',
   'join',
+  'toggle-pin',
   'rename',
   'retention',
   'leave',
@@ -126,6 +135,7 @@ const isOwner = (room) => (
 const hasRoomActions = (room) => room?.id !== 'group_chat'
 
 const handleCommand = (command, room) => {
+  if (command === 'toggle-pin') emit('toggle-pin', room.id)
   if (command === 'rename') emit('rename', room)
   if (command === 'retention') emit('retention', room)
   if (command === 'leave') emit('leave', room)
@@ -176,6 +186,7 @@ const getExpiryText = (room) => {
 }
 
 .room-item {
+  box-sizing: border-box;
   width: 100%;
   display: flex;
   align-items: center;
@@ -186,7 +197,7 @@ const getExpiryText = (room) => {
   border-radius: 8px;
   background: #ffffff;
   color: #303133;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -196,7 +207,8 @@ const getExpiryText = (room) => {
 }
 
 .room-item.public {
-  border-color: #d9ecff;
+  margin-block-end: 4px;
+  border-color: var(--el-color-primary-light-5);
   background: #f5faff;
 }
 
@@ -227,7 +239,7 @@ const getExpiryText = (room) => {
   border: 0;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
@@ -243,7 +255,14 @@ const getExpiryText = (room) => {
   color: #303133;
 }
 
+.room-pin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 .room-name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -258,7 +277,7 @@ const getExpiryText = (room) => {
   border: 1px solid #b3d8ff;
   border-radius: 999px;
   background: #ecf5ff;
-  color: #409eff;
+  color: #1763a6;
   font-size: 10px;
   font-weight: 500;
 }

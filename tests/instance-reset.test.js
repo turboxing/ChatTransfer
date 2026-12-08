@@ -85,6 +85,7 @@ describe('ChatTransfer instance reset', () => {
     const values = new Map([
       ['im_chat_record:group_chat', 'old'],
       ['im_chat_pin', 'pinned'],
+      ['im_chat_room_pins:tester', '["room-a"]'],
       ['im_chat_send_history', 'sent'],
       ['im_chat_nickname', 'my nick'],
       ['im_chat_user_id', 'my id']

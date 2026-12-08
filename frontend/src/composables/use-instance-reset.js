@@ -1,3 +1,5 @@
+import { ROOM_PINS_PREFIX } from '../utils/room-storage-keys'
+
 const RESET_KEY = 'chattransfer_reset_id'
 const CHAT_KEYS = new Set([
   'im_chat_record',
@@ -15,7 +17,9 @@ export function syncResetId(storage, resetId) {
   if (changed) {
     for (let index = storage.length - 1; index >= 0; index--) {
       const key = storage.key(index)
-      if (CHAT_KEYS.has(key) || key?.startsWith('im_chat_record:')) storage.removeItem(key)
+      if (CHAT_KEYS.has(key) || key?.startsWith('im_chat_record:') || key?.startsWith(ROOM_PINS_PREFIX)) {
+        storage.removeItem(key)
+      }
     }
   }
   storage.setItem(RESET_KEY, resetId)
