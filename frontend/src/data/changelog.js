@@ -1,5 +1,23 @@
 export const changelog = [
   {
+    "version": "3.3.0",
+    "date": "2026-12-08",
+    "changes": {
+      "zh-CN": [
+        "新增 chattransfer reset 命令，清除实例的房间、聊天记录和可确认归属的附件，并恢复默认配置",
+        "重置前可预览清理范围，运行中的实例受到保护，设备重新连接后会清理旧聊天缓存"
+      ],
+      "en": [
+        "Added the chattransfer reset command to clear instance rooms, chat history, and verified attachments and restore default settings",
+        "Reset supports previewing the cleanup, protects running instances, and clears stale chat cache when devices reconnect"
+      ],
+      "ar": [
+        "إضافة أمر chattransfer reset لحذف غرف المثيل وسجل محادثاته والمرفقات التي تم التحقق من ملكيتها واستعادة الإعدادات الافتراضية",
+        "يدعم أمر إعادة الضبط معاينة العناصر المراد حذفها ويحمي المثيلات قيد التشغيل ويمسح ذاكرة المحادثات القديمة عند إعادة اتصال الأجهزة"
+      ]
+    }
+  },
+  {
     "version": "3.2.0",
     "date": "2026-11-22",
     "changes": {
