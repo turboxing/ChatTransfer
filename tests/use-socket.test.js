@@ -46,6 +46,7 @@ describe('useSocket', () => {
     const { connect } = useSocket({ ...refs, onConnect });
     connect();
 
+    io.mock.results.at(-1).value.connected = true;
     handlers.get('connect')?.forEach((handler) => handler());
     await vi.waitFor(() => expect(onConnect).toHaveBeenCalled());
 

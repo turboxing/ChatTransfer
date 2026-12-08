@@ -1,10 +1,15 @@
 # Changelog
 
-All notable changes to this project. Current version: **v3.2.0**
+All notable changes to this project. Current version: **v3.3.0**
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG.en.md) | [العربية](./CHANGELOG.ar.md)
 
 ---
+
+## v3.3.0 (2026-12-08)
+
+- Added the chattransfer reset command to clear instance rooms, chat history, and verified attachments and restore default settings
+- Reset supports previewing the cleanup, protects running instances, and clears stale chat cache when devices reconnect
 
 ## v3.2.0 (2026-11-22)
 

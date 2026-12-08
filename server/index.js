@@ -16,11 +16,15 @@ const {
 } = require('./telemetry/compat');
 const {
   getDatabaseFile,
+  getDefaultDataDir,
   getRuntimeName,
   usesIndependentDatabaseFile
 } = require('./utils/runtime-paths');
 const { resolveStartOptions } = require('./utils/runtime-options');
 const { getSafeStartupCachePath } = require('./utils/cache-path-validation');
+
+const { acquireInstanceLocks } = require('./utils/instance-lock');
+const { RESET_PENDING } = require('./utils/reset-state');
 
 const DEFAULT_PORT = 55556;
 const MAX_RETRY = 3;
@@ -108,36 +112,61 @@ async function start(options = {}) {
     return;
   }
 
-  const configuredCachePath = getCachePath();
-  const defaultCachePath = getDefaultCachePath();
-  const safeCachePath = getSafeStartupCachePath({
-    appRoot: path.resolve(__dirname, '..'),
-    configPath: getConfigFile(),
-    configuredPath: configuredCachePath,
-    dataRoot: path.dirname(getConfigFile()),
-    defaultPath: defaultCachePath
-  });
+  const dataDir = getDefaultDataDir();
+  const releaseData = acquireInstanceLocks([dataDir, path.dirname(getConfigFile())]);
+  let releaseCache;
+  let historyService;
+  const release = () => {
+    try { releaseCache?.(); } finally { releaseData(); }
+  };
 
-  if (safeCachePath.changed) {
-    console.warn(`[Cache] unsafe configured path rejected: ${configuredCachePath}`);
-    console.warn(`[Cache] fallback to default: ${safeCachePath.path}`);
+  try {
+    if (fs.lstatSync(path.join(dataDir, RESET_PENDING), { throwIfNoEntry: false })) {
+      throw new Error('Reset is incomplete. Run chattransfer reset again before starting.');
+    }
+    const configuredCachePath = getCachePath();
+    const defaultCachePath = getDefaultCachePath();
+    const safeCachePath = getSafeStartupCachePath({
+      appRoot: path.resolve(__dirname, '..'),
+      configPath: getConfigFile(),
+      configuredPath: configuredCachePath,
+      dataRoot: path.dirname(getConfigFile()),
+      defaultPath: defaultCachePath
+    });
+
+    if (safeCachePath.changed) {
+      console.warn(`[Cache] unsafe configured path rejected: ${configuredCachePath}`);
+      console.warn(`[Cache] fallback to default: ${safeCachePath.path}`);
+    }
+
+    const uploadsDir = safeCachePath.path;
+    await fs.promises.mkdir(uploadsDir, { recursive: true });
+
+    releaseCache = acquireInstanceLocks([uploadsDir]);
+    const server = await startWithCache(runtimeOptions, port, uploadsDir, service => {
+      historyService = service;
+    });
+    server.once('close', () => {
+      void historyService.close().then(release).catch(error => {
+        console.error('[History] shutdown failed:', error.message);
+      });
+    });
+    return server;
+  } catch (error) {
+    if (historyService) await historyService.close().catch(() => {});
+    release();
+    throw error;
   }
+}
 
-  const uploadsDir = safeCachePath.path;
-  await fs.promises.mkdir(uploadsDir, { recursive: true });
-
+async function startWithCache(runtimeOptions, port, uploadsDir, setHistoryService) {
   const historyService = new MessageHistoryService({
     cachePath: uploadsDir,
     databasePath: usesIndependentDatabaseFile() ? getDatabaseFile() : undefined
   });
+  setHistoryService(historyService);
   const batchDownloadService = new BatchDownloadService({ historyService });
-
-  try {
-    await historyService.init();
-  } catch (error) {
-    console.error('[History] initialization failed:', error.message);
-    return;
-  }
+  await historyService.init();
 
   configureTelemetry({
     dataDir: path.dirname(getConfigFile()),
@@ -169,7 +198,15 @@ async function start(options = {}) {
     server.listen(port, runtimeOptions.host, resolve);
   });
 
+  const stop = () => {
+    void io.close();
+    server.closeAllConnections?.();
+  };
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
   server.once('close', () => {
+    process.removeListener('SIGINT', stop);
+    process.removeListener('SIGTERM', stop);
     historyService.stopPublicRoomCleanup();
     void shutdownTelemetry();
   });
@@ -210,7 +247,10 @@ async function start(options = {}) {
 }
 
 if (require.main === module) {
-  start();
+  start().catch(error => {
+    console.error(`ChatTransfer: ${error.message}`);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = {
