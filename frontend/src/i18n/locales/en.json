@@ -232,6 +232,10 @@
     "downloadStarted": "Batch download started"
   },
   "rooms": {
+    "actions": "Room actions",
+    "pin": "Pin room",
+    "unpin": "Unpin room",
+    "pinned": "Pinned room",
     "title": "Rooms",
     "default": "Public Transfer Hub",
     "publicBadge": "Public",

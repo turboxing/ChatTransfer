@@ -21,7 +21,11 @@
         v-for="room in rooms"
         :key="room.id"
         class="room-item"
-        :class="{ active: room.id === activeRoomId, public: room.id === 'group_chat' }"
+        :class="{
+          active: room.id === activeRoomId,
+          public: room.id === 'group_chat',
+          pinned: pinnedRoomIds.has(room.id)
+        }"
       >
         <button type="button" class="room-select" @click="emit('select', room)">
           <div class="room-main">
@@ -33,6 +37,8 @@
               <span class="room-name-text">
                 {{ room.id === 'group_chat' ? t('rooms.default') : room.name }}
               </span>
+              <img v-if="pinnedRoomIds.has(room.id)" class="room-pin" src="/pin.svg"
+                :alt="t('rooms.pinned')" :title="t('rooms.pinned')" />
             </div>
             <div class="room-preview">
               {{ getRoomPreview(room) }}
@@ -53,11 +59,15 @@
           placement="bottom-end"
           @command="handleCommand($event, room)"
         >
-          <el-button class="room-more" text circle size="small" @click.stop>
+          <el-button class="room-more" text circle size="small" :aria-label="t('rooms.actions')" @click.stop>
             <el-icon><MoreFilled /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="toggle-pin">
+                <img class="room-menu-pin" src="/pin.svg" alt="" />
+                {{ t(pinnedRoomIds.has(room.id) ? 'rooms.unpin' : 'rooms.pin') }}
+              </el-dropdown-item>
               <el-dropdown-item v-if="isOwner(room)" command="rename" :icon="EditPen">
                 {{ t('rooms.rename') }}
               </el-dropdown-item>
@@ -100,6 +110,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   rooms: { type: Array, default: () => [] },
+  pinnedRoomIds: { type: Set, default: () => new Set() },
   activeRoomId: { type: String, required: true },
   currentUser: { type: String, default: '' },
   loading: { type: Boolean, default: false },
@@ -111,6 +122,7 @@ const emit = defineEmits([
   'select',
   'create',
   'join',
+  'toggle-pin',
   'rename',
   'retention',
   'leave',
@@ -126,6 +138,7 @@ const isOwner = (room) => (
 const hasRoomActions = (room) => room?.id !== 'group_chat'
 
 const handleCommand = (command, room) => {
+  if (command === 'toggle-pin') emit('toggle-pin', room.id)
   if (command === 'rename') emit('rename', room)
   if (command === 'retention') emit('retention', room)
   if (command === 'leave') emit('leave', room)
@@ -176,40 +189,51 @@ const getExpiryText = (room) => {
 }
 
 .room-item {
+  --room-border: #ebeef5;
+  --room-accent: var(--room-border);
+  --room-background: #ffffff;
+  --room-hover: #f8fafc;
+  box-sizing: border-box;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
   padding: 4px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--room-border);
+  border-inline-start: 3px solid var(--room-accent);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--room-background);
   color: #303133;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
-.room-item.active {
-  border-color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
 .room-item.public {
-  border-color: #d9ecff;
-  background: #f5faff;
+  --room-border: #99bfe6;
+  --room-accent: #276eaf;
+  --room-background: #daebfc;
+  --room-hover: #cee4fb;
+  margin-block-end: 6px;
 }
 
-.room-item.public.active {
-  border-color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
+.room-item.pinned {
+  --room-border: #cce6dc;
+  --room-accent: #2b8a70;
+  --room-background: #f0faf6;
+  --room-hover: #e7f6ee;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .room-item:hover {
-    border-color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+    background: var(--room-hover);
   }
+}
+
+.room-item.active {
+  border-color: var(--el-color-primary);
+  border-inline-start-color: var(--room-accent);
+  box-shadow: inset 0 0 0 1px var(--el-color-primary);
 }
 
 .room-main {
@@ -227,7 +251,7 @@ const getExpiryText = (room) => {
   border: 0;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
@@ -243,7 +267,21 @@ const getExpiryText = (room) => {
   color: #303133;
 }
 
+.room-pin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.room-menu-pin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 5px;
+}
+
 .room-name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -257,10 +295,15 @@ const getExpiryText = (room) => {
   padding: 1px 6px;
   border: 1px solid #b3d8ff;
   border-radius: 999px;
-  background: #ecf5ff;
-  color: #409eff;
+  background: #dceeff;
+  color: #1763a6;
   font-size: 10px;
   font-weight: 500;
+}
+
+.room-item.public .room-name {
+  font-weight: 650;
+  color: #194e78;
 }
 
 .public-badge .el-icon {
@@ -307,7 +350,10 @@ const getExpiryText = (room) => {
 }
 
 .current-tag {
-  color: var(--el-color-primary);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #ddebff;
+  color: #185d9b;
   font-size: 11px;
 }
 

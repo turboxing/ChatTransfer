@@ -177,7 +177,8 @@
 
     <ConversationDrawer
       v-model="conversationsDrawerVisible"
-      :rooms="rooms"
+      :rooms="sidebarRooms"
+      :pinned-room-ids="pinnedRoomIds"
       :active-room-id="targetUser"
       :current-user="currentUser"
       :loading="roomsLoading"
@@ -185,6 +186,7 @@
       @select="switchRoom"
       @create="createRoomDialogVisible = true"
       @join="joinRoomDialogVisible = true"
+      @toggle-pin="handleToggleRoomPin"
       @rename="handleRoomRename"
       @retention="handleRoomRetention"
       @leave="handleLeaveRoom"
@@ -283,6 +285,7 @@ import { useSendHistory } from '../composables/use-send-history'
 import { useMessageEmitter } from '../composables/use-message-emitter'
 import { useMessageActions } from '../composables/use-message-actions'
 import { useIdentityEditor } from '../composables/use-identity-editor'
+import { sortSidebarRooms, useRoomPins } from '../composables/use-room-pins'
 import { useChatSession } from '../composables/use-chat-session'
 import { useVersionInfo } from '../composables/use-version-info'
 import { useMessageDisplay } from '../composables/use-message-display'
@@ -314,6 +317,13 @@ const inviteDevicesExpanded = ref(false)
 const viewportIsMobile = ref(false)
 const publicHubDialogVisible = ref(false)
 const rooms = ref([])
+const { pinnedIds, toggleRoomPin, removeRoomPin, pruneRoomPins } = useRoomPins(currentUser)
+const pinnedRoomIds = computed(() => new Set(pinnedIds.value))
+const sidebarRooms = computed(() => sortSidebarRooms(rooms.value, pinnedIds.value))
+const handleToggleRoomPin = (roomId) => {
+  if (rooms.value.some(room => room.id === roomId)) toggleRoomPin(roomId)
+}
+let roomsRequestId = 0
 const roomsLoading = ref(false)
 const isLocalAdmin = ref(false)
 const conversationsDrawerVisible = ref(false)
@@ -510,16 +520,20 @@ const {
 async function refreshRooms() {
   if (!socket.value?.connected) return
 
+  const requestId = ++roomsRequestId
+  const requestedUser = currentUser.value
   roomsLoading.value = true
   const result = await listRooms()
+  if (requestId !== roomsRequestId) return
   roomsLoading.value = false
+  if (requestedUser !== currentUser.value) return
 
-  if (result.code !== 0) {
+  if (result.code !== 0 || !Array.isArray(result.data)) {
     ElMessage.error(result.message || t('rooms.loadFailed'))
     return
   }
 
-  const nextRooms = sortRoomsByLastMessage(result.data.map(normalizeRoom))
+  const nextRooms = result.data.map(normalizeRoom)
   const nextRoomIds = new Set(nextRooms.map((room) => room.id))
   for (const room of rooms.value) {
     if (room.id !== 'group_chat' && !nextRoomIds.has(room.id)) {
@@ -527,6 +541,7 @@ async function refreshRooms() {
     }
   }
 
+  pruneRoomPins(nextRoomIds)
   rooms.value = nextRooms
 }
 
@@ -535,10 +550,7 @@ function handleRoomUpdated(room) {
   const normalizedRoom = normalizeRoom(room)
   const index = rooms.value.findIndex((item) => item.id === room.id)
   if (index === -1) {
-    rooms.value = sortRoomsByLastMessage([
-      ...rooms.value,
-      { ...normalizedRoom, onlineCount: 0 }
-    ])
+    rooms.value = [...rooms.value, { ...normalizedRoom, onlineCount: 0 }]
   } else {
     rooms.value[index] = { ...rooms.value[index], ...normalizedRoom }
   }
@@ -561,24 +573,6 @@ function normalizeRoom(room) {
   return { ...room, role }
 }
 
-function sortRoomsByLastMessage(items) {
-  return [...items].sort((left, right) => {
-    const leftMessageAt = Number(left.lastMessageAt) || 0
-    const rightMessageAt = Number(right.lastMessageAt) || 0
-    if (leftMessageAt !== rightMessageAt) return rightMessageAt - leftMessageAt
-
-    const leftSeq = Number(left.lastMessageSeq) || 0
-    const rightSeq = Number(right.lastMessageSeq) || 0
-    if (leftSeq !== rightSeq) return rightSeq - leftSeq
-
-    const leftCreatedAt = Number(left.createdAt) || 0
-    const rightCreatedAt = Number(right.createdAt) || 0
-    if (leftCreatedAt !== rightCreatedAt) return rightCreatedAt - leftCreatedAt
-
-    return String(left.id).localeCompare(String(right.id))
-  })
-}
-
 function updateRoomLastMessage(roomId, message) {
   if (!roomId || !message) return
 
@@ -593,10 +587,10 @@ function updateRoomLastMessage(roomId, message) {
     createTime: message.createTime,
     createdAt: message.createdAt
   }
-  rooms.value = sortRoomsByLastMessage(rooms.value)
 }
 
 function clearRoomLocalState(roomId) {
+  removeRoomPin(roomId)
   removeRoomHistory(roomId)
   clearRoomState(roomId)
   roomDrafts.delete(roomId)
@@ -1158,7 +1152,7 @@ const handleCreateRoom = async (name) => {
   }
 
   const room = normalizeRoom(result.data.room)
-  rooms.value = sortRoomsByLastMessage([...rooms.value, { ...room, onlineCount: 0 }])
+  rooms.value = [...rooms.value, { ...room, onlineCount: 0 }]
   createRoomDialogVisible.value = false
   inviteRoom.value = room
   roomInviteDialogVisible.value = true
@@ -1178,7 +1172,7 @@ const handleJoinRoomByCode = async (code) => {
 
   const room = normalizeRoom(result.data.room)
   if (!rooms.value.some((item) => item.id === room.id)) {
-    rooms.value = sortRoomsByLastMessage([...rooms.value, { ...room, onlineCount: 0 }])
+    rooms.value = [...rooms.value, { ...room, onlineCount: 0 }]
   }
 
   joinRoomDialogVisible.value = false

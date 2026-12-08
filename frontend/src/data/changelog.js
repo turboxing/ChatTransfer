@@ -1,5 +1,23 @@
 export const changelog = [
   {
+    "version": "3.4.0",
+    "date": "2026-12-08",
+    "changes": {
+      "zh-CN": [
+        "公共中转站固定在侧边栏首位，并使用深一度的蓝色卡片与普通房间区分",
+        "普通房间支持置顶和取消置顶，置顶偏好保存在当前浏览器，取消后按最新消息归位"
+      ],
+      "en": [
+        "Kept the Public Transfer Hub first in the sidebar and gave it a distinct blue card",
+        "Added room pinning and unpinning, with preferences saved in the current browser and unpinned rooms sorted by their latest messages"
+      ],
+      "ar": [
+        "إبقاء مركز النقل العام أولاً في الشريط الجانبي وتمييزه ببطاقة زرقاء",
+        "إضافة تثبيت الغرف وإلغاء تثبيتها مع حفظ التفضيلات في المتصفح الحالي وترتيب الغرف بعد إلغاء تثبيتها حسب أحدث رسائلها"
+      ]
+    }
+  },
+  {
     "version": "3.3.0",
     "date": "2026-12-08",
     "changes": {
