@@ -36,8 +36,7 @@ module.exports = (configuredUploadsDir = getCachePath()) => {
         name: safeName,
         mimetype: file.mimetype,
         size: file.size,
-        fileUrl: `${req.protocol}://${req.headers.host}/files/${encodeURIComponent(safeName)}`,
-        localFilePath: filePath
+        fileUrl: `${req.protocol}://${req.headers.host}/files/${encodeURIComponent(safeName)}`
       });
     }
 

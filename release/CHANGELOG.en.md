@@ -1,10 +1,15 @@
 # Changelog
 
-All notable changes to this project. Current version: **v3.4.0**
+All notable changes to this project. Current version: **v3.4.1**
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG.en.md) | [العربية](./CHANGELOG.ar.md)
 
 ---
+
+## v3.4.1 (2026-12-13)
+
+- Restricted viewing, opening, and changing the cache directory to the host device and hid the controls from other devices
+- Removed server-local file paths from upload responses while keeping attachment download URLs
 
 ## v3.4.0 (2026-12-08)
 

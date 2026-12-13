@@ -42,15 +42,15 @@
         <el-icon><FullScreen /></el-icon>
         <span>{{ t('tools.showQr') }}</span>
       </div>
-      <div class="tool-item" @click="emit('copy-cache-path')">
+      <div v-if="canManageCache" class="tool-item" @click="emit('copy-cache-path')">
         <el-icon><CopyDocument /></el-icon>
         <span>{{ t('tools.copyCachePath') }}</span>
       </div>
-      <div class="tool-item" @click="emit('open-cache-path')">
+      <div v-if="canManageCache" class="tool-item" @click="emit('open-cache-path')">
         <el-icon><FolderOpened /></el-icon>
         <span>{{ t('tools.openCachePath') }}</span>
       </div>
-      <div class="tool-item" @click="emit('open-cache-path-dialog')">
+      <div v-if="canManageCache" class="tool-item" @click="emit('open-cache-path-dialog')">
         <el-icon><FolderAdd /></el-icon>
         <span>{{ t('tools.changeCachePath') }}</span>
       </div>
@@ -87,7 +87,7 @@
     </div>
 
     <div
-      v-if="cachePath"
+      v-if="canManageCache && cachePath"
       class="cache-info"
       role="button"
       tabindex="0"
@@ -145,6 +145,7 @@ defineProps({
   canEditGroupName: { type: Boolean, default: false },
   canClearServerHistory: { type: Boolean, default: false },
   isPublicTransitStation: { type: Boolean, default: false },
+  canManageCache: { type: Boolean, default: false },
   cachePath: { type: String, default: '' },
   cachePathCustomized: { type: Boolean, default: false },
   copyright: { type: String, required: true },
