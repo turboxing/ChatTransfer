@@ -1,27 +1,49 @@
 {
   "latest": {
-    "version": "3.4.0",
-    "date": "2026-12-08",
+    "version": "3.4.1",
+    "date": "2026-12-13",
     "download": {
-      "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-macos-x64-v3_4_0.zip",
-      "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-windows-x64-v3.4.0.exe.zip"
+      "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.1/ChatTransfer-macos-x64-v3_4_1.zip",
+      "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.1/ChatTransfer-windows-x64-v3.4.1.exe.zip"
     },
     "changelog": {
       "zh-CN": [
-        "公共中转站固定在侧边栏首位，并使用深一度的蓝色卡片与普通房间区分",
-        "普通房间支持置顶和取消置顶，置顶偏好保存在当前浏览器，取消后按最新消息归位"
+        "将查看、打开和修改缓存目录限制为宿主机访问，其他设备不再显示缓存管理入口",
+        "上传接口不再返回服务器本地文件路径，保留附件下载地址"
       ],
       "en": [
-        "Kept the Public Transfer Hub first in the sidebar and gave it a distinct blue card",
-        "Added room pinning and unpinning, with preferences saved in the current browser and unpinned rooms sorted by their latest messages"
+        "Restricted viewing, opening, and changing the cache directory to the host device and hid the controls from other devices",
+        "Removed server-local file paths from upload responses while keeping attachment download URLs"
       ],
       "ar": [
-        "إبقاء مركز النقل العام أولاً في الشريط الجانبي وتمييزه ببطاقة زرقاء",
-        "إضافة تثبيت الغرف وإلغاء تثبيتها مع حفظ التفضيلات في المتصفح الحالي وترتيب الغرف بعد إلغاء تثبيتها حسب أحدث رسائلها"
+        "قصر عرض مجلد التخزين المؤقت وفتحه وتغييره على الجهاز المضيف وإخفاء أدوات إدارته عن الأجهزة الأخرى",
+        "إزالة مسارات الملفات المحلية على الخادم من استجابات الرفع مع الإبقاء على روابط تنزيل المرفقات"
       ]
     }
   },
   "history": [
+    {
+      "version": "3.4.0",
+      "date": "2026-12-08",
+      "download": {
+        "macos-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-macos-x64-v3_4_0.zip",
+        "windows-x64": "https://github.com/turboxing/ChatTransfer/releases/download/v3.4.0/ChatTransfer-windows-x64-v3.4.0.exe.zip"
+      },
+      "changelog": {
+        "zh-CN": [
+          "公共中转站固定在侧边栏首位，并使用深一度的蓝色卡片与普通房间区分",
+          "普通房间支持置顶和取消置顶，置顶偏好保存在当前浏览器，取消后按最新消息归位"
+        ],
+        "en": [
+          "Kept the Public Transfer Hub first in the sidebar and gave it a distinct blue card",
+          "Added room pinning and unpinning, with preferences saved in the current browser and unpinned rooms sorted by their latest messages"
+        ],
+        "ar": [
+          "إبقاء مركز النقل العام أولاً في الشريط الجانبي وتمييزه ببطاقة زرقاء",
+          "إضافة تثبيت الغرف وإلغاء تثبيتها مع حفظ التفضيلات في المتصفح الحالي وترتيب الغرف بعد إلغاء تثبيتها حسب أحدث رسائلها"
+        ]
+      }
+    },
     {
       "version": "3.3.0",
       "date": "2026-12-08",

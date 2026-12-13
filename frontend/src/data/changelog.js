@@ -1,5 +1,23 @@
 export const changelog = [
   {
+    "version": "3.4.1",
+    "date": "2026-12-13",
+    "changes": {
+      "zh-CN": [
+        "将查看、打开和修改缓存目录限制为宿主机访问，其他设备不再显示缓存管理入口",
+        "上传接口不再返回服务器本地文件路径，保留附件下载地址"
+      ],
+      "en": [
+        "Restricted viewing, opening, and changing the cache directory to the host device and hid the controls from other devices",
+        "Removed server-local file paths from upload responses while keeping attachment download URLs"
+      ],
+      "ar": [
+        "قصر عرض مجلد التخزين المؤقت وفتحه وتغييره على الجهاز المضيف وإخفاء أدوات إدارته عن الأجهزة الأخرى",
+        "إزالة مسارات الملفات المحلية على الخادم من استجابات الرفع مع الإبقاء على روابط تنزيل المرفقات"
+      ]
+    }
+  },
+  {
     "version": "3.4.0",
     "date": "2026-12-08",
     "changes": {
