@@ -76,3 +76,9 @@ over environment variables.
 - Do not call APIs directly from UI components.
 - Keep Socket payloads backward compatible unless a migration is planned.
 - Never commit secrets, local config or generated binaries.
+
+### 缓存目录管理权限
+
+使用宿主机上的浏览器，通过回环地址或宿主机网卡 IP 直连，可在「常用功能」查看、复制、打开和修改缓存目录。局域网其他设备仍可上传和下载附件。
+
+`CHATTRANSFER_PUBLIC_URL` 或 `--public-url` 配置后，网页端缓存管理关闭。反向代理部署也可显式设置 `CHATTRANSFER_DISABLE_CACHE_ADMIN=1`。代理应屏蔽 `/getHomeDir`、`/openCachePath` 和 `/setCachePath`。如果代理连接来自宿主机，并把请求地址改写成本机地址且移除代理标头，应用无法单凭连接区分该请求和宿主机直连。

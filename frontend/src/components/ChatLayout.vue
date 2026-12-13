@@ -90,6 +90,7 @@
       :can-edit-group-name="canEditGroupName"
       :can-clear-server-history="canClearServerHistory"
       :is-public-transit-station="isPublicTransitStation"
+      :can-manage-cache="canManageCache"
       :cache-path="cachePath"
       :cache-path-customized="cachePathCustomized"
       :copyright="copyright"
@@ -356,6 +357,7 @@ const canClearServerHistory = computed(() => (
 const presenceNotices = ref([])
 const presenceNoticeTimers = new Map()
 const {
+  canManageCache,
   cachePath,
   cachePathCustomized,
   cachePathDialogVisible,

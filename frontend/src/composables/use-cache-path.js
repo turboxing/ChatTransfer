@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 
 export function useCachePath() {
+  const canManageCache = ref(false)
   const cachePath = ref('')
   const cachePathCustomized = ref(false)
   const cachePathDialogVisible = ref(false)
@@ -9,21 +10,36 @@ export function useCachePath() {
   const migrateFiles = ref(true)
   let defaultCachePath = ''
 
+  const clearCacheAccess = () => {
+    canManageCache.value = false
+    cachePath.value = ''
+    defaultCachePath = ''
+    cachePathCustomized.value = false
+    cachePathInput.value = ''
+    cachePathDialogVisible.value = false
+  }
+
   const fetchCachePath = async () => {
     try {
-      const response = await fetch('/getHomeDir')
-      const result = await response.json()
-      if (result.code === 0) {
-        cachePath.value = result.data.uploadsDir
-        cachePathCustomized.value = !!result.data.isCustomized
-        defaultCachePath = result.data.defaultDir || ''
+      const response = await fetch('/getHomeDir', { cache: 'no-store' })
+      if (response.ok) {
+        const result = await response.json()
+        if (result.code === 0 && typeof result.data?.uploadsDir === 'string') {
+          cachePath.value = result.data.uploadsDir
+          cachePathCustomized.value = !!result.data.isCustomized
+          defaultCachePath = result.data.defaultDir || ''
+          canManageCache.value = true
+          return
+        }
       }
-    } catch (error) {
-      console.error(error)
+    } catch {
+      // Keep management hidden when access cannot be confirmed.
     }
+    clearCacheAccess()
   }
 
   const openCachePathEditor = () => {
+    if (!canManageCache.value) return
     cachePathInput.value = cachePath.value || ''
     migrateFiles.value = true
     cachePathDialogVisible.value = true
@@ -46,6 +62,7 @@ export function useCachePath() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: input, migrate: migrateFiles.value })
       })
+      if (response.status === 403) clearCacheAccess()
       const result = await response.json()
       if (result.code === 0) {
         cachePathDialogVisible.value = false
@@ -61,6 +78,7 @@ export function useCachePath() {
   }
 
   return {
+    canManageCache,
     cachePath,
     cachePathCustomized,
     cachePathDialogVisible,

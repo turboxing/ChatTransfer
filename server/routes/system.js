@@ -8,6 +8,7 @@ const {
   setCachePath
 } = require('../config');
 const { getDefaultDataDir } = require('../utils/runtime-paths');
+const { requireCacheAccess } = require('../utils/cache-access');
 const { validateCachePath } = require('../utils/cache-path-validation');
 const { openDirectory } = require('../utils/open-directory');
 const { readResetId } = require('../utils/reset-state');
@@ -17,15 +18,14 @@ module.exports = (configuredUploadsDir = getCachePath()) => {
   const router = express.Router();
   const uploadsDir = path.resolve(configuredUploadsDir);
 
-  router.get('/getHomeDir', (req, res) => {
+  router.get('/getHomeDir', requireCacheAccess, (req, res) => {
     res.send({
       code: 0,
       message: 'ok',
       data: {
         uploadsDir,
         defaultDir: getDefaultCachePath(),
-        isCustomized: uploadsDir !== path.resolve(getDefaultCachePath()),
-        configFile: getConfigFile()
+        isCustomized: uploadsDir !== path.resolve(getDefaultCachePath())
       }
     });
   });
@@ -47,7 +47,7 @@ module.exports = (configuredUploadsDir = getCachePath()) => {
     });
   });
 
-  router.post('/openCachePath', express.json(), async (req, res) => {
+  router.post('/openCachePath', requireCacheAccess, express.json(), async (req, res) => {
     const respond = (code, message) => res.send({
       code,
       message,
@@ -67,7 +67,7 @@ module.exports = (configuredUploadsDir = getCachePath()) => {
     }
   });
 
-  router.post('/setCachePath', (req, res) => {
+  router.post('/setCachePath', requireCacheAccess, (req, res) => {
     const inputPath = req.body && req.body.path;
 
     if (!inputPath || typeof inputPath !== 'string') {

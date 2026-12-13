@@ -120,6 +120,10 @@ describe('cache path security', () => {
         });
 
       expect(uploadResponse.body.code).toBe(0);
+      expect(uploadResponse.body.data).not.toHaveProperty('localFilePath');
+      const uploadedFile = await request(app).get(new URL(uploadResponse.body.data.fileUrl).pathname);
+      expect(uploadedFile.status).toBe(200);
+      expect(uploadedFile.text).toBe('uploaded content');
       expect(
         fs.existsSync(path.join(cachePath, 'files', uploadResponse.body.data.name))
       ).toBe(true);
